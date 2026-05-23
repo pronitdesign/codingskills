@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academy Skills — Guia Claude Code</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F5F7;
+  --surface:#FFFFFF;
+  --border:#E5E5EA;
+  --accent:#0071E3;
+  --accent-light:#EBF3FF;
+  --text:#1D1D1F;
+  --text-2:#6E6E73;
+  --text-3:#AEAEB2;
+  --code-bg:#F9F9FB;
+  --warn-bg:#FFF8EC;
+  --warn-border:rgba(255,149,0,.3);
+  --warn-text:#7A4000;
+  --info-bg:#EFF6FF;
+  --success-bg:#F0FFF4;
+  --sidebar:280px;
+  --header:60px;
+}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+
+/* ── HEADER ── */
+.hd{position:fixed;top:0;left:0;right:0;height:var(--header);background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;z-index:200;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:32px;height:32px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:18px;height:18px}
+.logo-name{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.3px}
+.logo-tag{font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-light);padding:2px 9px;border-radius:20px;letter-spacing:.01em}
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.hd-link{font-size:13px;color:var(--text-2);text-decoration:none;padding:5px 14px;border-radius:20px;transition:all .15s}
+.hd-link:hover{color:var(--text);background:var(--bg)}
+.hd-link.on{color:#fff;background:var(--accent)}
+
+/* ── LAYOUT ── */
+.wrap{display:flex;padding-top:var(--header);min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sidebar);position:fixed;top:var(--header);bottom:0;left:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:20px 0 40px}
+.sb::-webkit-scrollbar{width:3px}
+.sb::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.sb-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--text-3);padding:12px 20px 5px}
+.sb-link{display:flex;align-items:center;gap:10px;padding:7px 20px;text-decoration:none;color:var(--text-2);font-size:13.5px;border-left:2px solid transparent;transition:all .15s;cursor:pointer}
+.sb-link:hover{color:var(--text);background:var(--bg)}
+.sb-link.on{color:var(--accent);background:var(--accent-light);border-left-color:var(--accent);font-weight:500}
+.sb-num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--text-2);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.sb-link.on .sb-num{background:var(--accent);color:#fff}
+.sb-icon{width:16px;height:16px;flex-shrink:0;opacity:.55}
+.sb-link.on .sb-icon{opacity:1}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar);flex:1;padding:52px 64px 80px;max-width:calc(var(--sidebar) + 820px)}
+
+/* ── HERO ── */
+.hero{margin-bottom:44px;padding-bottom:36px;border-bottom:1px solid var(--border)}
+.hero-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin-bottom:10px}
+.hero-title{font-size:38px;font-weight:700;letter-spacing:-.7px;line-height:1.08;margin-bottom:12px;color:var(--text)}
+.hero-sub{font-size:17px;color:var(--text-2);max-width:520px;line-height:1.55}
+
+/* ── PREREQ CARD ── */
+.prereq{background:#FFFBF0;border:1px solid rgba(255,149,0,.28);border-radius:12px;padding:18px 22px;margin-bottom:36px}
+.prereq-title{font-size:14px;font-weight:600;color:#B25000;margin-bottom:8px}
+.prereq ul{list-style:none;padding:0}
+.prereq li{font-size:13.5px;color:var(--warn-text);padding:2px 0 2px 16px;position:relative}
+.prereq li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#FF9500}
+
+/* ── SECTION ── */
+.sec{margin-bottom:60px;scroll-margin-top:calc(var(--header) + 20px)}
+.sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);margin-bottom:6px}
+.sec-title{font-size:26px;font-weight:700;letter-spacing:-.4px;color:var(--text);margin-bottom:8px}
+.sec-desc{font-size:15px;color:var(--text-2);line-height:1.6;margin-bottom:24px}
+.divider{height:1px;background:var(--border);margin:52px 0}
+
+/* ── STEPS ── */
+.step{margin-bottom:28px}
+.step-hd{display:flex;align-items:flex-start;gap:13px;margin-bottom:10px}
+.step-num{width:27px;height:27px;border-radius:50%;background:var(--accent);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-body{flex:1}
+.step-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:3px;letter-spacing:-.2px}
+.step-desc{font-size:13.5px;color:var(--text-2);line-height:1.6;margin-bottom:10px}
+
+/* ── OS TABS ── */
+.os-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:0;margin-top:4px}
+.os-tab{padding:7px 16px;font-size:13px;font-weight:500;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;user-select:none}
+.os-tab:hover{color:var(--text)}
+.os-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.os-pane{display:none;padding-top:16px}
+.os-pane.on{display:block}
+
+/* ── CODE BLOCKS ── */
+.cb{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:10px 0}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;padding:9px 15px;border-bottom:1px solid var(--border);background:var(--code-bg)}
+.cb-lang{font-size:11.5px;font-weight:500;color:var(--text-3);font-family:'SF Mono','Fira Code',monospace}
+.cb-copy{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-2);background:none;border:1px solid var(--border);border-radius:6px;padding:3px 10px;cursor:pointer;transition:all .15s;font-family:inherit}
+.cb-copy:hover{color:var(--text);border-color:var(--text-3)}
+.cb-copy.ok{color:#34C759;border-color:#34C759}
+.cb-body{padding:14px 16px;background:var(--surface)}
+.cb-body pre{font-family:'SF Mono','Fira Code','Roboto Mono',monospace;font-size:13px;line-height:1.75;color:var(--text);white-space:pre;overflow-x:auto}
+
+/* ── INLINE CODE ── */
+code{font-family:'SF Mono','Fira Code',monospace;font-size:12.5px;background:var(--code-bg);color:#D23F5B;padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+.cb-body pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
+
+/* ── CALLOUTS ── */
+.note{border-radius:10px;padding:14px 17px;margin:12px 0;display:flex;gap:11px;align-items:flex-start}
+.note-warn{background:var(--warn-bg);border:1px solid var(--warn-border)}
+.note-info{background:var(--info-bg);border:1px solid rgba(0,113,227,.2)}
+.note-ok{background:var(--success-bg);border:1px solid rgba(52,199,89,.3)}
+.note-icon{width:17px;height:17px;flex-shrink:0;margin-top:2px}
+.note-in{flex:1}
+.note-title{font-size:13.5px;font-weight:600;margin-bottom:3px}
+.note-warn .note-title{color:#B25000}
+.note-info .note-title{color:#004EB3}
+.note-ok .note-title{color:#1A6B38}
+.note-text{font-size:13px;line-height:1.5}
+.note-warn .note-text{color:var(--warn-text)}
+.note-info .note-text{color:#004EB3}
+.note-ok .note-text{color:#1A6B38}
+
+/* ── STATS GRID ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;text-align:center}
+.stat-n{font-size:34px;font-weight:700;color:var(--accent);letter-spacing:-1px;line-height:1}
+.stat-l{font-size:13px;color:var(--text-2);margin-top:5px}
+
+/* ── FOOTER ── */
+.ft{margin-left:var(--sidebar);padding:28px 64px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.ft-txt{font-size:13px;color:var(--text-3)}
+.ft-link{font-size:13px;color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hd">
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" fill="white" opacity=".15"/>
+        <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" stroke="white" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M6 9.5L8 11.5L12.5 7" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="logo-name">Academy Skills</span>
+    <span class="logo-tag">Setup Guide</span>
+  </a>
+  <nav class="hd-right">
+    <a class="hd-link on" href="#">Guia de Instalação</a>
+    <a class="hd-link" href="https://docs.anthropic.com/pt/docs/claude-code/overview" target="_blank">Documentação Oficial</a>
+  </nav>
+</header>
+
+<!-- LAYOUT -->
+<div class="wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="sb">
+    <div class="sb-label">Introdução</div>
+    <a class="sb-link on" href="#overview">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5L14 5v6L8 14.5 2 11V5L8 1.5z"/></svg>
+      Visão Geral
+    </a>
+
+    <div class="sb-label" style="margin-top:8px">Instalações Base</div>
+    <a class="sb-link" href="#nodejs">
+      <span class="sb-num">1</span>Node.js
+    </a>
+    <a class="sb-link" href="#git">
+      <span class="sb-num">2</span>Git
+    </a>
+
+    <div class="sb-label" style="margin-top:8px">Claude Code</div>
+    <a class="sb-link" href="#claude-code">
+      <span class="sb-num">3</span>Instalação
+    </a>
+    <a class="sb-link" href="#figma-mcp">
+      <span class="sb-num">4</span>Figma MCP
+    </a>
+    <a class="sb-link" href="#github">
+      <span class="sb-num">5</span>GitHub CLI
+    </a>
+
+    <div class="sb-label" style="margin-top:8px">Otimização</div>
+    <a class="sb-link" href="#homebrew">
+      <span class="sb-num">6</span>Homebrew
+    </a>
+    <a class="sb-link" href="#rtk">
+      <span class="sb-num">7</span>RTK — Token Saver
+    </a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-label">Guia Completo · Do Zero ao Avançado</div>
+      <h1 class="hero-title">Configurando o Claude Code<br>do Zero</h1>
+      <p class="hero-sub">Passo a passo para instalar e integrar o Claude Code no Mac ou Windows, com Figma, GitHub e economia de tokens via RTK.</p>
+    </div>
+
+    <!-- PREREQ -->
+    <div class="prereq">
+      <div class="prereq-title">Antes de começar</div>
+      <ul>
+        <li>Acesso de administrador no computador</li>
+        <li>Conexão com a internet</li>
+        <li>Uma conta em claude.ai (Anthropic)</li>
+        <li>Mac (macOS 12+) ou Windows 10 / 11</li>
+      </ul>
+    </div>
+
+    <!-- ── SECTION 0: OVERVIEW ── -->
+    <section class="sec" id="overview">
+      <div class="sec-label">Introdução</div>
+      <h2 class="sec-title">Visão Geral</h2>
+      <p class="sec-desc">O Claude Code é a CLI oficial da Anthropic. Ele roda no terminal e permite que o Claude leia, edite e execute arquivos no seu projeto, integre com Figma, crie pull requests no GitHub e muito mais — tudo por linguagem natural.</p>
+      <div class="note note-info">
+        <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3.5M8 11h.01"/></svg>
+        <div class="note-in">
+          <div class="note-title">Ordem de instalação</div>
+          <div class="note-text">Node.js → Git → Claude Code → Figma MCP → GitHub CLI → Homebrew → RTK</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 1: NODE.JS ── -->
+    <section class="sec" id="nodejs">
+      <div class="sec-label">Passo 1</div>
+      <h2 class="sec-title">Instalando o Node.js</h2>
+      <p class="sec-desc">O Claude Code é instalado via npm, que vem junto com o Node.js. Instale sempre a versão LTS.</p>
+
+      <div class="os-tabs" id="node-tabs">
+        <div class="os-tab on" onclick="tab('node','mac',this)">macOS</div>
+        <div class="os-tab" onclick="tab('node','win',this)">Windows</div>
+      </div>
+
+      <!-- MAC -->
+      <div class="os-pane on" id="node-mac">
+        <div class="step">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Baixe o instalador LTS</div>
+            <div class="step-desc">Acesse <strong>nodejs.org</strong> e baixe o arquivo <code>.pkg</code> para macOS — clique em "LTS".</div>
+          </div></div>
+        </div>
+        <div class="step">
+          <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+            <div class="step-title">Execute o instalador .pkg</div>
+            <div class="step-desc">Abra o arquivo baixado e siga as instruções: Continuar → Instalar → Fechar.</div>
+          </div></div>
+        </div>
+        <div class="step">
+          <div class="step-hd"><div class="step-num">3</div><div class="step-body">
+            <div class="step-title">Verifique no Terminal</div>
+            <div class="step-desc">Abra o Terminal (cmd+espaço → "Terminal") e rode:</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'node --version\nnpm --version')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>node --version
+npm --version</code></pre></div>
+          </div>
+          <div class="note note-ok" style="margin-top:8px">
+            <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5 8l2 2 4-4"/></svg>
+            <div class="note-in"><div class="note-title">Resultado esperado</div><div class="note-text">Deve aparecer algo como <code>v22.x.x</code> e <code>10.x.x</code>.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WIN -->
+      <div class="os-pane" id="node-win">
+        <div class="step">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Baixe o instalador .msi para Windows</div>
+            <div class="step-desc">Acesse <strong>nodejs.org</strong>, clique em "LTS" e baixe o arquivo <code>.msi</code> para Windows.</div>
+          </div></div>
+        </div>
+        <div class="step">
+          <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+            <div class="step-title">Execute o instalador</div>
+            <div class="step-desc">Dê dois cliques no <code>.msi</code>. Aceite os termos e siga o assistente. Deixe marcada a opção <strong>"Add to PATH"</strong>.</div>
+          </div></div>
+        </div>
+        <div class="step">
+          <div class="step-hd"><div class="step-num">3</div><div class="step-body">
+            <div class="step-title">Verifique no PowerShell</div>
+            <div class="step-desc">Abra o PowerShell (Menu Iniciar → PowerShell):</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">powershell</span><button class="cb-copy" onclick="cp(this,'node --version\nnpm --version')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>node --version
+npm --version</code></pre></div>
+          </div>
+        </div>
+        <div class="note note-warn">
+          <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5V9M8 11h.01"/></svg>
+          <div class="note-in"><div class="note-title">Comando não reconhecido?</div><div class="note-text">Feche e reabra o PowerShell. Se ainda não funcionar, reinicie o computador.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 2: GIT ── -->
+    <section class="sec" id="git">
+      <div class="sec-label">Passo 2</div>
+      <h2 class="sec-title">Instalando o Git</h2>
+      <p class="sec-desc">O Git é necessário para o Claude Code interagir com seus repositórios de código — criar commits, branches, pull requests, etc.</p>
+
+      <div class="os-tabs" id="git-tabs">
+        <div class="os-tab on" onclick="tab('git','mac',this)">macOS</div>
+        <div class="os-tab" onclick="tab('git','win',this)">Windows</div>
+      </div>
+
+      <div class="os-pane on" id="git-mac">
+        <div class="step">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Instale via Xcode Command Line Tools</div>
+            <div class="step-desc">No Terminal, rode o comando abaixo. Uma janela de confirmação vai aparecer — clique em "Instalar".</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'xcode-select --install')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>xcode-select --install</code></pre></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+            <div class="step-title">Verifique e configure</div>
+            <div class="step-desc">Substitua com seu nome e e-mail (os mesmos do GitHub):</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick='cp(this,`git --version\ngit config --global user.name "Seu Nome"\ngit config --global user.email "seu@email.com"`)' ><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>git --version
+git config --global user.name "Seu Nome"
+git config --global user.email "seu@email.com"</code></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="os-pane" id="git-win">
+        <div class="step">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Baixe o instalador em git-scm.com</div>
+            <div class="step-desc">Acesse <strong>git-scm.com/download/win</strong> — o download começa automaticamente. Execute o <code>.exe</code>.</div>
+          </div></div>
+          <div class="note note-info">
+            <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3.5M8 11h.01"/></svg>
+            <div class="note-in"><div class="note-title">Configuração importante durante instalação</div><div class="note-text">Em "Adjusting PATH": selecione <strong>"Git from command line and 3rd-party software"</strong>. Em line endings: <strong>"Checkout as-is, commit Unix-style"</strong>.</div></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+            <div class="step-title">Verifique e configure no PowerShell</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">powershell</span><button class="cb-copy" onclick='cp(this,`git --version\ngit config --global user.name "Seu Nome"\ngit config --global user.email "seu@email.com"`)' ><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>git --version
+git config --global user.name "Seu Nome"
+git config --global user.email "seu@email.com"</code></pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 3: CLAUDE CODE ── -->
+    <section class="sec" id="claude-code">
+      <div class="sec-label">Passo 3</div>
+      <h2 class="sec-title">Instalando o Claude Code</h2>
+      <p class="sec-desc">Com o Node.js instalado, o Claude Code é instalado com um único comando npm. Funciona igual no Mac e no Windows.</p>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+          <div class="step-title">Instale globalmente via npm</div>
+          <div class="step-desc">No Terminal (Mac) ou PowerShell (Windows):</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'npm install -g @anthropic-ai/claude-code')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>npm install -g @anthropic-ai/claude-code</code></pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+          <div class="step-title">Verifique a instalação</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'claude --version')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>claude --version</code></pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">3</div><div class="step-body">
+          <div class="step-title">Faça login com sua conta Anthropic</div>
+          <div class="step-desc">Execute o comando abaixo. Uma URL será gerada — abra no navegador, autorize o acesso e volte ao terminal.</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'claude')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>claude</code></pre></div>
+        </div>
+        <div class="note note-info" style="margin-top:8px">
+          <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3.5M8 11h.01"/></svg>
+          <div class="note-in"><div class="note-title">Primeiro acesso</div><div class="note-text">O Claude Code vai abrir o navegador para autorização OAuth com sua conta Anthropic. Após autorizar, a sessão fica ativa no terminal.</div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">4</div><div class="step-body">
+          <div class="step-title">Teste em um projeto</div>
+          <div class="step-desc">Navegue até a pasta de qualquer projeto e inicie:</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'cd ~/meu-projeto\nclaude')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>cd ~/meu-projeto
+claude</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 4: FIGMA MCP ── -->
+    <section class="sec" id="figma-mcp">
+      <div class="sec-label">Passo 4</div>
+      <h2 class="sec-title">Conectando o Figma MCP</h2>
+      <p class="sec-desc">O MCP (Model Context Protocol) permite que o Claude Code leia seus designs diretamente do Figma — componentes, estilos, layouts — para gerar código com precisão.</p>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+          <div class="step-title">Gere seu token de acesso no Figma</div>
+          <div class="step-desc">No Figma: clique no seu avatar (canto superior direito) → <strong>Settings → Security → Personal access tokens</strong> → Generate new token.</div>
+        </div></div>
+        <div class="note note-warn">
+          <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5V9M8 11h.01"/></svg>
+          <div class="note-in"><div class="note-title">Guarde o token agora</div><div class="note-text">O token só é exibido uma vez. Copie e cole em um local seguro antes de fechar a tela.</div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+          <div class="step-title">Registre o servidor MCP do Figma</div>
+          <div class="step-desc">No Terminal ou PowerShell:</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'claude mcp add figma-developer-mcp --scope user -- npx -y figma-developer-mcp --stdio')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>claude mcp add figma-developer-mcp --scope user \
+  -- npx -y figma-developer-mcp --stdio</code></pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">3</div><div class="step-body">
+          <div class="step-title">Configure o token como variável de ambiente</div>
+          <div class="step-desc">Substitua <code>SEU_TOKEN_AQUI</code> pelo token copiado do Figma:</div>
+        </div></div>
+
+        <div class="os-tabs" id="figma-tabs">
+          <div class="os-tab on" onclick="tab('figma','mac',this)">macOS</div>
+          <div class="os-tab" onclick="tab('figma','win',this)">Windows</div>
+        </div>
+        <div class="os-pane on" id="figma-mac">
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'echo \'export FIGMA_API_KEY=\"SEU_TOKEN_AQUI\"\' >> ~/.zshrc\nsource ~/.zshrc')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>echo 'export FIGMA_API_KEY="SEU_TOKEN_AQUI"' >> ~/.zshrc
+source ~/.zshrc</code></pre></div>
+          </div>
+        </div>
+        <div class="os-pane" id="figma-win">
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">powershell</span><button class="cb-copy" onclick='cp(this,"[System.Environment]::SetEnvironmentVariable(\"FIGMA_API_KEY\", \"SEU_TOKEN_AQUI\", \"User\")")' ><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>[System.Environment]::SetEnvironmentVariable("FIGMA_API_KEY", "SEU_TOKEN_AQUI", "User")</code></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">4</div><div class="step-body">
+          <div class="step-title">Confirme que o MCP está registrado</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'claude mcp list')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>claude mcp list</code></pre></div>
+        </div>
+        <div class="note note-ok" style="margin-top:8px">
+          <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5 8l2 2 4-4"/></svg>
+          <div class="note-in"><div class="note-title">Pronto para usar</div><div class="note-text">Cole qualquer URL do Figma diretamente no chat do Claude Code e ele vai ler o design automaticamente.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 5: GITHUB ── -->
+    <section class="sec" id="github">
+      <div class="sec-label">Passo 5</div>
+      <h2 class="sec-title">Integrando com GitHub</h2>
+      <p class="sec-desc">O GitHub CLI (<code>gh</code>) permite que o Claude Code crie branches, commits e pull requests diretamente do terminal, sem precisar abrir o navegador.</p>
+
+      <div class="os-tabs" id="gh-tabs">
+        <div class="os-tab on" onclick="tab('gh','mac',this)">macOS</div>
+        <div class="os-tab" onclick="tab('gh','win',this)">Windows</div>
+      </div>
+
+      <div class="os-pane on" id="gh-mac">
+        <div class="step">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Instale o GitHub CLI via Homebrew</div>
+            <div class="step-desc">Se ainda não tem o Homebrew, instale-o primeiro (Passo 6) e volte aqui.</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'brew install gh')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>brew install gh</code></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="os-pane" id="gh-win">
+        <div class="step">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Instale via winget</div>
+            <div class="step-desc">No PowerShell (como Administrador):</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">powershell</span><button class="cb-copy" onclick="cp(this,'winget install --id GitHub.cli')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>winget install --id GitHub.cli</code></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" style="margin-top:16px">
+        <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+          <div class="step-title">Faça login no GitHub</div>
+          <div class="step-desc">Execute e siga as instruções. Escolha: <strong>GitHub.com → HTTPS → Login with a web browser</strong>.</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'gh auth login')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>gh auth login</code></pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">3</div><div class="step-body">
+          <div class="step-title">Configure o credential helper</div>
+          <div class="step-desc">Evita que o Git peça senha em cada push ou pull:</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'gh auth setup-git\ngh auth status')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>gh auth setup-git
+gh auth status</code></pre></div>
+        </div>
+        <div class="note note-ok" style="margin-top:8px">
+          <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5 8l2 2 4-4"/></svg>
+          <div class="note-in"><div class="note-title">Integração completa</div><div class="note-text">Agora o Claude Code pode criar PRs, revisar código e interagir com issues usando comandos como <code>gh pr create</code> e <code>gh issue list</code>.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 6: HOMEBREW ── -->
+    <section class="sec" id="homebrew">
+      <div class="sec-label">Passo 6</div>
+      <h2 class="sec-title">Instalando o Homebrew</h2>
+      <p class="sec-desc">O Homebrew é o gerenciador de pacotes do macOS. Com ele você instala ferramentas como o GitHub CLI e o RTK com um único comando. No Windows, o equivalente é o <strong>winget</strong> (já incluso no Windows 11).</p>
+
+      <div class="os-tabs" id="brew-tabs">
+        <div class="os-tab on" onclick="tab('brew','mac',this)">macOS</div>
+        <div class="os-tab" onclick="tab('brew','win',this)">Windows</div>
+      </div>
+
+      <div class="os-pane on" id="brew-mac">
+        <div class="step">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Instale o Homebrew</div>
+            <div class="step-desc">Cole o comando abaixo no Terminal. O processo leva alguns minutos — vai pedir sua senha de administrador.</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick='cp(this,"/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"")' ><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre></div>
+          </div>
+          <div class="note note-warn" style="margin-top:8px">
+            <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5V9M8 11h.01"/></svg>
+            <div class="note-in"><div class="note-title">Mac com Apple Silicon (M1, M2, M3, M4)</div><div class="note-text">Após a instalação, o terminal mostrará dois comandos começando com <code>echo</code> e <code>eval</code>. Execute-os para adicionar o Homebrew ao PATH.</div></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+            <div class="step-title">Verifique a instalação</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'brew --version')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>brew --version</code></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="os-pane" id="brew-win">
+        <div class="note note-info">
+          <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3.5M8 11h.01"/></svg>
+          <div class="note-in"><div class="note-title">Homebrew não existe no Windows</div><div class="note-text">Use o <strong>winget</strong> (já incluso no Windows 11) ou o <strong>Chocolatey</strong> para instalar pacotes. Veja abaixo como instalar o Chocolatey.</div></div>
+        </div>
+        <div class="step" style="margin-top:16px">
+          <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+            <div class="step-title">Instale o Chocolatey (opcional, mas recomendado)</div>
+            <div class="step-desc">Abra o PowerShell como <strong>Administrador</strong> e execute:</div>
+          </div></div>
+          <div class="cb">
+            <div class="cb-hd"><span class="cb-lang">powershell</span><button class="cb-copy" onclick="cp(this,'Set-ExecutionPolicy Bypass -Scope Process -Force\niex ((New-Object System.Net.WebClient).DownloadString(\'https://community.chocolatey.org/install.ps1\'))')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+            <div class="cb-body"><pre><code>Set-ExecutionPolicy Bypass -Scope Process -Force
+iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))</code></pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 7: RTK ── -->
+    <section class="sec" id="rtk">
+      <div class="sec-label">Passo 7</div>
+      <h2 class="sec-title">RTK — Rust Token Killer</h2>
+      <p class="sec-desc">O RTK é um proxy CLI que intercepta e filtra as saídas dos comandos antes que elas consumam tokens do Claude. Resultado: <strong>60 a 90% de economia</strong> em operações do dia a dia, sem mudar nada no seu fluxo de trabalho.</p>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-n">60%</div><div class="stat-l">Economia mínima</div></div>
+        <div class="stat"><div class="stat-n">90%</div><div class="stat-l">Economia máxima</div></div>
+        <div class="stat"><div class="stat-n">0ms</div><div class="stat-l">Overhead por comando</div></div>
+      </div>
+
+      <div class="note note-info">
+        <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3.5M8 11h.01"/></svg>
+        <div class="note-in">
+          <div class="note-title">Como funciona</div>
+          <div class="note-text">O RTK age como proxy transparente — você continua usando os mesmos comandos (ex: <code>git status</code>). O Claude Code os passa automaticamente pelo RTK, que filtra output desnecessário antes de enviar ao modelo. Menos tokens, mesmo comportamento.</div>
+        </div>
+      </div>
+
+      <div class="step" style="margin-top:24px">
+        <div class="step-hd"><div class="step-num">1</div><div class="step-body">
+          <div class="step-title">Instale o RTK via Homebrew (macOS)</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'brew install rtk')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>brew install rtk</code></pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">2</div><div class="step-body">
+          <div class="step-title">Verifique a instalação</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'rtk --version\nwhich rtk')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>rtk --version
+which rtk</code></pre></div>
+        </div>
+        <div class="note note-warn" style="margin-top:8px">
+          <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5V9M8 11h.01"/></svg>
+          <div class="note-in"><div class="note-title">Atenção — colisão de nome</div><div class="note-text">Se <code>rtk gain</code> falhar, pode ser que você tenha outra ferramenta com o mesmo nome instalada (<code>reachingforthejack/rtk</code>). Use <code>which rtk</code> para verificar o binário correto.</div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">3</div><div class="step-body">
+          <div class="step-title">Ative o RTK globalmente no Claude Code</div>
+          <div class="step-desc">Edite (ou crie) o arquivo <code>~/.claude/settings.json</code> e adicione o hook abaixo. Isso faz o RTK interceptar automaticamente todos os comandos Bash do Claude Code:</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'# Abra o arquivo de configurações do Claude Code\nopen ~/.claude/settings.json\n\n# Ou edite via terminal\nnano ~/.claude/settings.json')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code># Abra o arquivo de configurações do Claude Code
+open ~/.claude/settings.json
+
+# Ou edite via terminal
+nano ~/.claude/settings.json</code></pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">4</div><div class="step-body">
+          <div class="step-title">Adicione o hook no settings.json</div>
+          <div class="step-desc">Cole a configuração abaixo no arquivo (se o arquivo já tiver conteúdo, adicione apenas o bloco <code>"hooks"</code>):</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">json</span><button class="cb-copy" onclick='cp(this,`{\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Bash",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "rtk proxy"\n          }\n        ]\n      }\n    ]\n  }\n}`)' ><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk proxy"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-hd"><div class="step-num">5</div><div class="step-body">
+          <div class="step-title">Comandos do RTK para monitorar sua economia</div>
+          <div class="step-desc">Use esses comandos diretamente no terminal (fora do Claude Code):</div>
+        </div></div>
+        <div class="cb">
+          <div class="cb-hd"><span class="cb-lang">bash</span><button class="cb-copy" onclick="cp(this,'# Ver economia de tokens acumulada\nrtk gain\n\n# Ver histórico de comandos com economia por operação\nrtk gain --history\n\n# Analisar o histórico do Claude Code em busca de oportunidades perdidas\nrtk discover\n\n# Executar um comando sem filtragem (para debug)\nrtk proxy git status')"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="8" height="8" rx="1.2"/><path d="M2.5 9.5V2.5a1 1 0 0 1 1-1h7"/></svg>Copiar</button></div>
+          <div class="cb-body"><pre><code># Ver economia de tokens acumulada
+rtk gain
+
+# Ver histórico de comandos com economia por operação
+rtk gain --history
+
+# Analisar o histórico do Claude Code em busca de oportunidades perdidas
+rtk discover
+
+# Executar um comando sem filtragem (para debug)
+rtk proxy git status</code></pre></div>
+        </div>
+      </div>
+
+      <div class="note note-ok" style="margin-top:8px">
+        <svg class="note-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5 8l2 2 4-4"/></svg>
+        <div class="note-in">
+          <div class="note-title">Configuração completa</div>
+          <div class="note-text">Seu ambiente está totalmente configurado. O RTK vai economizar tokens automaticamente em todas as sessões do Claude Code. Use <code>rtk gain</code> regularmente para acompanhar sua economia acumulada.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="ft">
+  <span class="ft-txt">Academy Skills &copy; 2025 — Guia de Configuração Claude Code</span>
+  <a class="ft-link" href="mailto:hello@kaciodesign.com">Suporte</a>
+</footer>
+
+<script>
+function tab(group, pane, el) {
+  document.getElementById(group+'-tabs').querySelectorAll('.os-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['mac','win'].forEach(p=>{
+    var el2=document.getElementById(group+'-'+p);
+    if(el2) el2.classList.remove('on');
+  });
+  var target=document.getElementById(group+'-'+pane);
+  if(target) target.classList.add('on');
+}
+
+function cp(btn, text) {
+  navigator.clipboard.writeText(text).then(()=>{
+    var orig=btn.innerHTML;
+    btn.classList.add('ok');
+    btn.innerHTML='<svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="6"/><path d="M4.5 7l1.8 1.8 3.2-3.6"/></svg>Copiado';
+    setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=orig;},2000);
+  });
+}
+
+// Scroll spy
+var sections=document.querySelectorAll('.sec');
+var links=document.querySelectorAll('.sb-link');
+var obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      var id=e.target.id;
+      links.forEach(function(l){
+        l.classList.remove('on');
+        if(l.getAttribute('href')==='#'+id) l.classList.add('on');
+      });
+    }
+  });
+},{rootMargin:'-15% 0px -75% 0px'});
+sections.forEach(function(s){obs.observe(s);});
+
+links.forEach(function(l){
+  l.addEventListener('click',function(){
+    links.forEach(function(x){x.classList.remove('on');});
+    l.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>
